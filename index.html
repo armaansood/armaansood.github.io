@@ -13,6 +13,23 @@
     <link rel="icon" href="favicon.ico">
     <link rel="stylesheet" type="text/css" href="css/main.css">
     <style>
+        .site-title {
+            margin-bottom: 0.25em;
+        }
+
+        .site-subtitle,
+        .profile-links {
+            margin: 0;
+        }
+
+        .profile-links a:visited {
+            color: #0645ad;
+        }
+
+        .profile-links a:hover {
+            color: #06e;
+        }
+
         .post-list {
             list-style: none;
             margin: 2em 0 0;
@@ -22,19 +39,24 @@
         .post-list li {
             display: flex;
             gap: 1em;
-            margin: 0.5em 0;
+            line-height: 1.45;
+            margin: 0.75em 0;
         }
 
         .post-list time {
-            color: #777;
-            flex: 0 0 5.5em;
-        }
-
-        .profile-links {
-            margin-top: -0.5em;
+            color: #6f6f6f;
+            flex: 0 0 5em;
         }
 
         @media (prefers-color-scheme: dark) {
+            .profile-links a:visited {
+                color: #8ab4f8;
+            }
+
+            .profile-links a:hover {
+                color: #b7d1ff;
+            }
+
             .post-list time {
                 color: #aaa;
             }
@@ -47,11 +69,12 @@
 <body>
     <article>
         <h1 class="site-title">Armaan Sood</h1>
+        <p class="site-subtitle">Principal Engineer at Microsoft</p>
         <p class="profile-links">
             <a href="https://www.github.com/armaansood/">GitHub</a> · <a href="https://linkedin.com/in/armaansood/">LinkedIn</a> · <a href="https://patents.justia.com/inventor/armaan-sood">Patents</a> · <a href="posts/my-cat/">My Cat</a> · <a href="mailto:mail@armaansood.com">Email</a>
         </p>
         <ul class="post-list">
-            <li><time datetime="2026-03">Mar 2026</time><span><a href="posts/systems-reading-group">Five Years of Running a Systems Reading Group at Microsoft</a> (<a href="https://news.ycombinator.com/item?id=47479627">HN discussion</a>)</span></li>
+            <li><time datetime="2026-03">Mar 2026</time><span><a href="posts/systems-reading-group">Five Years of Running a Systems Reading Group at Microsoft</a> (<a href="https://news.ycombinator.com/item?id=47479627">HN&nbsp;discussion</a>)</span></li>
         </ul>
     </article>
 </body>
