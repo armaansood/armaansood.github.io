@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Armaan Sood</title>
+    <link>https://armaansood.com/</link>
+    <description>Writing by Armaan Sood, Principal Engineer at Microsoft.</description>
+    <language>en</language>
+    <atom:link href="https://armaansood.com/feed.xml" rel="self" type="application/rss+xml" />
+    <!-- Newest post first: add an <item> here whenever a new post goes up. -->
+    <item>
+      <title>Five Years of Running a Systems Reading Group at Microsoft</title>
+      <link>https://armaansood.com/posts/systems-reading-group/</link>
+      <guid isPermaLink="true">https://armaansood.com/posts/systems-reading-group/</guid>
+      <pubDate>Sat, 21 Mar 2026 01:58:04 -0700</pubDate>
+      <description>I started a reading group in 2021, a few months after joining Microsoft as a new grad on the Azure Databases team.</description>
+    </item>
+  </channel>
+</rss>
