@@ -115,6 +115,12 @@ img {
   max-width: 100%;
 }
 
+/* Photos with width/height attributes fill the column; the attributes reserve their space while loading. */
+article img[width][height] {
+  width: 100%;
+  height: auto;
+}
+
 h1, h2, h3, h4, h5, h6 {
   color: #1e1a15;
   line-height: 125%;
