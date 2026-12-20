@@ -173,6 +173,11 @@ pre, code, kbd, samp {
   font-size: 0.98em;
 }
 
+/* Code inside a link keeps the link color, so it still looks clickable. */
+a code {
+  color: inherit;
+}
+
 pre {
   white-space: pre;
   white-space: pre-wrap;
@@ -361,6 +366,10 @@ html[data-theme="dark"] code,
 html[data-theme="dark"] kbd,
 html[data-theme="dark"] samp {
   color: #eee;
+}
+
+html[data-theme="dark"] a code {
+  color: inherit;
 }
 
 html[data-theme="dark"] table,
