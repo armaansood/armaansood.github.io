@@ -12,7 +12,7 @@
       <link>https://armaansood.com/posts/reading-postgresql-internals/</link>
       <guid isPermaLink="true">https://armaansood.com/posts/systems-reading-group-2026/</guid>
       <pubDate>Sun, 20 Dec 2026 02:05:59 -0800</pubDate>
-      <description>In March, I wrote Five Years of Running a Systems Reading Group at Microsoft. At the time, our theme for the year was datacenters, but we ended up spending most of 2026 reading 500+ pages of Postgres internals instead.</description>
+      <description>In March, I wrote Five Years of Running a Systems Reading Group at Microsoft. At the time, our theme for the year was datacenters, but we ended up spending most of 2026 reading about Postgres internals instead.</description>
     </item>
     <item>
       <title>Five Years of Running a Systems Reading Group at Microsoft</title>
