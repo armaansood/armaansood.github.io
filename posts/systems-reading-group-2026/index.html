@@ -2,16 +2,139 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <title>A Year of Reading PostgreSQL Internals at Microsoft</title>
-    <link rel="canonical" href="https://armaansood.com/posts/reading-postgresql-internals/">
-    <meta name="robots" content="noindex">
-    <meta http-equiv="refresh" content="0; url=/posts/reading-postgresql-internals/">
-    <script>location.replace('/posts/reading-postgresql-internals/' + location.hash);</script>
+    <script data-goatcounter="https://armaansood.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+
+    <!-- META -->
+    <link rel="stylesheet" type="text/css" href="../../css/main.css">
+    <script src="../../js/theme.js"></script>
+    <link rel="alternate" type="application/rss+xml" title="Armaan Sood" href="/feed.xml">
+    <meta content='Armaan Sood' name='author'/>
+    <meta content='text/html; charset=UTF-8' http-equiv='Content-Type'>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="In March, I wrote Five Years of Running a Systems Reading Group at Microsoft. At the time, our theme for the year was datacenters, but we ended up spending most of 2026 reading about Postgres internals instead.">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Armaan Sood">
+    <meta property="og:title" content="What the Microsoft Systems Reading Group Read in 2026">
+    <meta property="og:description" content="In March, I wrote Five Years of Running a Systems Reading Group at Microsoft. At the time, our theme for the year was datacenters, but we ended up spending most of 2026 reading about Postgres internals instead.">
+    <meta property="og:url" content="https://armaansood.com/posts/systems-reading-group-2026/">
+    <meta property="og:image" content="https://armaansood.com/posts/systems-reading-group-2026/preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>What the Microsoft Systems Reading Group Read in 2026</title>
 </head>
 
 <body>
-    <p>This post moved to <a href="/posts/reading-postgresql-internals/">A Year of Reading PostgreSQL Internals at Microsoft</a>.</p>
+    <article>
+        <a class="home-link" href="../../">Armaan Sood</a>
+        <h1>What the Microsoft Systems Reading Group Read in 2026</h1>
+        <p class="post-date">December 2026</p>
+
+        <p>In March, I wrote <a href="https://armaansood.com/posts/systems-reading-group/">Five Years of Running a Systems Reading Group at Microsoft</a>. At the time, our theme for the year was datacenters, but we ended up spending most of 2026 reading about Postgres internals instead.</p>
+
+        <p>We did get through a couple of papers as a warm-up for <a href="https://link.springer.com/book/10.1007/978-3-031-01761-2"><em>The Datacenter as a Computer</em></a>: <a href="https://doi.org/10.1145/1721654.1721672">A View of Cloud Computing</a> and <a href="https://arxiv.org/abs/1902.03383">its 2019 follow-up on serverless computing</a>.</p>
+
+        <p>For me, the most memorable thing from the first paper was that in 2009, <a href="https://www.cio.com/article/278564/data-center-when-the-fbi-raids-a-data-center-a-rare-danger.html">the FBI raided a Dallas datacenter</a> over one tenant's alleged crimes, and the innocent companies hosted there suffered days of downtime (some went out of business). Talk about a noisy neighbor.</p>
+
+        <h2 id="change-of-plans">Change of plans</h2>
+
+        <p>At this point, I was about to schedule our first discussion of <em>The Datacenter as a Computer</em>, but around April, my priorities at work shifted a bit.</p>
+
+        <p>I was asked to help scale and improve the performance of <a href="https://documentdb.io/">DocumentDB</a>. DocumentDB is built on Postgres, and our team spends quite a bit of time digging into Postgres internals and regularly contributes upstream.</p>
+
+        <p>I knew nothing about Postgres at the time.</p>
+
+        <p>But I knew that if I wanted to be as effective as possible on the team, I'd need to learn the internals of Postgres. And I also knew, given my personal learning style, that the most effective way for me to get through technical readings was to do it in the Microsoft Systems Reading Group, where people expect me to have done the reading.</p>
+
+        <p>I didn't want to just hijack the group for my own day job, though. So I put out a poll to see whether people would be interested in reading a book on PostgreSQL internals with me, in addition to the datacenter book. Surprisingly, almost everyone said yes. In fact, they said they'd rather postpone the datacenter book until we finished the Postgres book, to avoid splitting focus.</p>
+
+        <p>I found two options: <a href="https://www.interdb.jp/pg/">The Internals of PostgreSQL</a> by Hironobu Suzuki and <a href="https://postgrespro.com/community/books/internals">PostgreSQL 14 Internals</a> by Egor Rogov. After doing quite a bit of digging into each book, I picked the latter, simply because it had a <a href="https://edu.postgrespro.com/postgresql_internals-14_en.pdf">free PDF version</a> (and a hard copy, which I ordered). We also used the Suzuki website as &quot;optional supplemental reading&quot; for many chapters, and it had some good diagrams (e.g., <a href="https://www.interdb.jp/pg/pgsql07/01.html">section 7.1: Heap Only Tuple</a>).</p>
+
+        <h2 id="reading-postgresql-internals">Reading PostgreSQL Internals</h2>
+
+        <p>We met on Mondays and read roughly a chapter a week, which worked out to about an hour or less of reading. Also, most of the regular attendees didn't work on databases or anything related to Postgres. They were just curious.</p>
+
+        <p>The meeting invites started out pretty barebones, but with quite a few &quot;optional&quot; readings.</p>
+
+        <p>Our discussions usually started with people sharing something they found interesting. I remember there was one chapter where almost everyone found it interesting that, in PG 10, <a href="https://www.postgresql.org/message-id/CAB7nPqTeC-8+zux8_-4ZD46V7YPwooeFxgndfsq5Rg8ibLVm1A@mail.gmail.com">the <code>pg_clog</code> directory got renamed to <code>pg_xact</code></a> to prevent administrators from seeing the word &quot;log&quot;, thinking the directory is useless, and deleting it (and corrupting their database). Goes to show good UX matters even in database internals...</p>
+
+        <h3 id="when-ai-got-good">When AI got good</h3>
+
+        <p>In March, someone on Hacker News asked how we structured our meetings. <a href="https://news.ycombinator.com/item?id=47484917">I told them</a> that after we went around and shared what we found interesting, I'd ask, &quot;What didn't you fully understand?&quot; That question usually drove most of the discussion.</p>
+
+        <p>Somewhere between the start and end of Part I, AI got good. Instead of sharing questions, people would say something like &quot;I had a question about the group commit mechanism in <code>XLogFlush</code>, but then I asked Copilot and it explained it pretty well so I don't have that question anymore, yeah...&quot;</p>
+
+        <p>This led me to add discussion questions to the meeting invites. And yes, I got these discussion questions by asking AI, &quot;Give me some good discussion questions that will help us more deeply learn chapter X of PostgreSQL Internals.&quot;</p>
+
+        <p>Here's what the invite looked like for chapter 9 (buffer cache):</p>
+
+        <p><a href="buffer-cache-invite.png"><img src="buffer-cache-invite.png" alt="Teams invite for week 6 (chapter 9, Buffer Cache) with the required reading, supplemental links, and three discussion questions" width="975" height="528"></a></p>
+
+        <p>The questions worked out well. We ended up spending most of our meetings going through them. For example, when we got to the chapter on Index Access Methods, we talked about the role of opclasses, support functions, and strategy numbers in <a href="https://dev.to/franckpachot/extended-rum-in-documentdb-b-tree-like-ordered-scans-for-flexible-bson-in-postgresql-4nje">DocumentDB's extended RUM index access method</a>, and I explained some examples in the code I had written.</p>
+
+        <h3 id="overlap-with-my-day-job">Overlap with my day job</h3>
+
+        <p>It was pretty interesting to me how closely aligned the reading was to my work. For example, as we were learning about locking and <code>VACUUM</code> in Postgres, I was working on <a href="https://github.com/documentdb/documentdb/commit/46912545a5fa16ef0e7b69165bbaec4312ec74a6">speeding up <code>VACUUM</code></a> for DocumentDB's version of the RUM index.</p>
+
+        <p>We used to go over each posting tree twice (in GIN and RUM, a posting tree is a separate B-tree holding the row pointers for a key with lots of matches). On the second pass, we held a cleanup lock on the root the whole time, which blocked concurrent inserts. In a test with 16 concurrent writers, doing it in a single pass brought the worst-case insert latency during <code>VACUUM</code> down from 2,576 ms to 39 ms. In a separate test on a cold, fragmented 30,000-page posting tree, vacuuming the tree was 2.2x faster.</p>
+
+        <p>Similarly, one time while debugging an incident in DocumentDB, we were trying to figure out why a sequential scan wasn't parallel. I remembered reading a page in our book that mentioned <a href="https://www.postgresql.org/docs/current/runtime-config-query.html#GUC-MIN-PARALLEL-TABLE-SCAN-SIZE"><code>min_parallel_table_scan_size</code></a>, so I tried setting it to a very small number. The scan became parallel. But weirdly, the table was already much larger than the default of 8 MB.</p>
+
+        <p>It turned out that most of our data was in a separate <a href="https://www.postgresql.org/docs/current/storage-toast.html">TOAST table</a>, where Postgres stores large values in chunks. For a sequential scan, the planner checks the size of the main heap against that 8 MB threshold. The pages in the TOAST table don't count.</p>
+
+        <p>For reference, <code>pg_relation_size</code> gives you the size of the main heap, while <a href="https://www.postgresql.org/docs/current/functions-admin.html#FUNCTIONS-ADMIN-DBSIZE"><code>pg_table_size</code></a> also includes the TOAST table and the free space and visibility maps:</p>
+
+        <pre><code class="language-sql">SELECT pg_size_pretty(pg_relation_size('my_table')) AS main_table,
+       pg_size_pretty(pg_table_size('my_table'))    AS with_toast;
+</code></pre>
+
+        <p>Moments like that made me feel lucky to be working on things I'd want to read about anyway.</p>
+
+        <h2 id="a-brief-detour-into-amazon-aurora">A brief detour into Amazon Aurora</h2>
+
+        <p>In July, <a href="https://arxiv.org/abs/2607.13276">Aurora DSQL: Scalable, Multi-Region OLTP</a> was published and I became interested given the previous work I've done on disaggregated storage for Azure Cosmos DB. It also so happened that <a href="https://www.microsoft.com/en-us/research/people/philbe/">Phil Bernstein</a> presented the <a href="https://www.amazon.science/publications/aurora-postgresql-limitless-database-building-a-highly-scalable-oltp-database">Aurora Limitless paper</a> in the Microsoft Research Data Systems group lunch series. We decided to pause the PostgreSQL Internals series for a couple of weeks and read through Aurora DSQL and Aurora Limitless.</p>
+
+        <p>Around 20 people showed up for the Aurora sessions (compared to 7–10 for the book), and they ended up being some of our best discussions. Everyone read the papers beforehand and had a lot to say.</p>
+
+        <p>In March, I wrote that guided series beat one-off papers because you can build on earlier discussions. The Limitless paper was a pretty good example of that, even though it was one-off. I don't think I would've gotten nearly as much out of it if we hadn't spent the previous few months reading about Postgres.</p>
+
+        <p>After the detour, we went back to the book, and in mid-November, we finished the final chapter (BRIN indexes). Looking back, I was a little surprised that, as a group, we made it through 500+ pages, from MVCC, <code>VACUUM</code>, the buffer cache, and WAL through locks, query execution, and index internals. We closed out the year with Joseph Hellerstein's <a href="https://arxiv.org/abs/1901.01973">Looking Back at Postgres</a>.</p>
+
+        <h2 id="what-worked-this-year">What worked this year</h2>
+
+        <p>Doing a one-off paper can lead to a good conversation, but with a book, later discussions can build directly on earlier ones. E.g., you can't really discuss WAL-based storage disaggregation without understanding the buffer cache and crash recovery. It was interesting to see our collective vocabulary and knowledge build over the year.</p>
+
+        <p>But I also think adding in a few one-off papers helped. There were a few chapters I'd describe as a slog, and the Aurora papers helped break things up a bit.</p>
+
+        <p>We also paired chapters with source code and discussion questions, and I put together some optional labs for Part V of the book. Most of us started with zero Postgres internals background, so working through it together made it way easier.</p>
+
+        <p>This was not the plan I had in mind when the year began, but it was probably better.</p>
+
+        <p>Most likely, we will read <em>The Datacenter as a Computer</em> in 2027.</p>
+
+        <h2 id="shared-along-the-way">Shared along the way</h2>
+
+        <p>A few interesting links people shared in our &quot;Systems Chat&quot; channel and in the weekly chapter threads:</p>
+
+        <ul>
+            <li><a href="https://danluu.com/file-consistency/">Files are hard</a> (Dan Luu), from the WAL/torn pages weeks</li>
+            <li><a href="https://peter.eisentraut.org/blog/2026/10/09/the-reverts-will-continue-until-morale-improves">The reverts will continue until morale improves</a> (Peter Eisentraut)</li>
+            <li><a href="https://www.cs.cmu.edu/~pavlo/blog/2023/04/the-part-of-postgresql-we-hate-the-most.html">The Part of PostgreSQL We Hate the Most</a> (Andy Pavlo and Bohan Zhang)</li>
+            <li><a href="https://vondra.me/posts/dont-give-postgres-too-much-memory/">Don't give Postgres too much memory</a> (Tomas Vondra), which came up during the sorting/<code>work_mem</code> chapter</li>
+            <li><a href="https://nikolays.github.io/PGSimCity/">PGSimCity</a> (Postgres in 3D)</li>
+            <li><a href="https://www.orioledb.com/blog/better-table-access-methods">Why Postgres needs a better table engine API</a> (OrioleDB), from the table access methods chapter</li>
+            <li><a href="https://benjamincongdon.me/blog/2021/08/17/B-Trees-More-Than-I-Thought-Id-Want-to-Know/">B-Trees: More Than I Thought I'd Want to Know</a> (Ben Congdon)</li>
+            <li><a href="https://www.uber.com/us/en/blog/postgres-to-mysql-migration/">Why Uber switched from Postgres to MySQL</a></li>
+            <li><a href="https://cedardb.com/blog/sqldoom/">Doom ported to SQL</a> (CedarDB)</li>
+            <li><a href="https://dev.to/franckpachot/extended-rum-in-documentdb-b-tree-like-ordered-scans-for-flexible-bson-in-postgresql-4nje">Extended RUM in DocumentDB</a> (Franck Pachot)</li>
+        </ul>
+
+        <p>If you're at Microsoft and want to join, you can find us at <a href="https://aka.ms/msrg">aka.ms/msrg</a>.</p>
+
+        <br>
+        <a class='return' href='../../index.html'>Main</a>
+    </article>
 </body>
 
 </html>
