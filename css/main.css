@@ -18,6 +18,7 @@ body {
   margin: auto;
   max-width: 42em;
   background: #fefefe;
+  position: relative;
 }
 
 a {
@@ -43,6 +44,40 @@ a:focus-visible {
 
 .post-date {
   font-style: italic;
+}
+
+.theme-toggle {
+  position: absolute;
+  top: 1em;
+  right: 1em;
+  box-sizing: border-box;
+  width: 1.7em;
+  height: 1.7em;
+  padding: 0.25em;
+  border: 0;
+  background: none;
+  color: #0645ad;
+  cursor: pointer;
+  font: inherit;
+}
+
+.theme-toggle:hover {
+  color: #06e;
+}
+
+.theme-toggle:focus-visible {
+  outline: thin dotted;
+}
+
+.theme-toggle svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 *::-moz-selection {
@@ -269,6 +304,79 @@ table td {
 	  
 }
 
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body {
+  background: #171717;
+  color: #d3d3d3;
+}
+
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] h5,
+html[data-theme="dark"] h6 {
+  color: #f2f2f2;
+}
+
+html[data-theme="dark"] a,
+html[data-theme="dark"] .theme-toggle {
+  color: #8ab4f8;
+}
+
+html[data-theme="dark"] a:visited {
+  color: #c3a6e8;
+}
+
+html[data-theme="dark"] a:hover,
+html[data-theme="dark"] .theme-toggle:hover {
+  color: #b7d1ff;
+}
+
+html[data-theme="dark"] *::-moz-selection {
+  background: rgba(138, 180, 248, 0.35);
+  color: #fff;
+}
+
+html[data-theme="dark"] *::selection {
+  background: rgba(138, 180, 248, 0.35);
+  color: #fff;
+}
+
+html[data-theme="dark"] blockquote {
+  color: #aaa;
+  border-left-color: #333;
+}
+
+html[data-theme="dark"] hr {
+  border-top-color: #444;
+  border-bottom-color: #222;
+}
+
+html[data-theme="dark"] pre,
+html[data-theme="dark"] code,
+html[data-theme="dark"] kbd,
+html[data-theme="dark"] samp {
+  color: #eee;
+}
+
+html[data-theme="dark"] table,
+html[data-theme="dark"] table th,
+html[data-theme="dark"] table td {
+  border-color: #333;
+}
+
+html[data-theme="dark"] table th {
+  background-color: #252525;
+}
+
+html[data-theme="dark"] .bordered {
+  border-color: #444 !important;
+}
+
 @media only screen and (max-width: 479px) {
   h1 {
     font-size: 2em;
@@ -283,6 +391,10 @@ table td {
   }
 }
 @media print {
+  .theme-toggle {
+    display: none;
+  }
+
   * {
     background: transparent !important;
     color: black !important;
