@@ -53,33 +53,51 @@
 
         <h2 id="reading-postgresql-internals">Reading PostgreSQL Internals</h2>
 
-        <p>We met on Mondays and read roughly a chapter a week. The meeting invites started out pretty barebones, but with quite a few &quot;optional&quot; readings.</p>
+        <p>We met on Mondays and read roughly a chapter a week, which worked out to about an hour or less of reading. Also, most of the regular attendees didn't work on databases or anything related to Postgres. They were just curious.</p>
+
+        <p>The meeting invites started out pretty barebones, but with quite a few &quot;optional&quot; readings.</p>
 
         <p>Our discussions usually started with people sharing something they found interesting. I remember there was one chapter where almost everyone found it interesting that, in PG 10, <a href="https://www.postgresql.org/message-id/CAB7nPqTeC-8+zux8_-4ZD46V7YPwooeFxgndfsq5Rg8ibLVm1A@mail.gmail.com">the <code>pg_clog</code> directory got renamed to <code>pg_xact</code></a> to prevent administrators from seeing the word &quot;log&quot;, thinking the directory is useless, and deleting it (and corrupting their database). Goes to show good UX matters even in database internals...</p>
 
-        <p>After people shared what they found interesting, I'd ask, &quot;What's a question you have after the reading?&quot;</p>
+        <h3 id="when-ai-got-good">When AI got good</h3>
 
-        <p>However, something changed from when we started Part I of this book to when we finished Part I: AI got good. Instead of people sharing questions, they would say something like &quot;I had a question about the group commit mechanism in <code>XLogFlush</code>, but then I asked Copilot and it explained it pretty well so I don't have that question anymore, yeah...&quot;</p>
+        <p>In March, someone on Hacker News asked how we structured our meetings. <a href="https://news.ycombinator.com/item?id=47484917">I told them</a> that after we went around and shared what we found interesting, I'd ask, &quot;What didn't you fully understand?&quot; That question usually drove most of the discussion.</p>
+
+        <p>Somewhere between the start and end of Part I, AI got good. Instead of sharing questions, people would say something like &quot;I had a question about the group commit mechanism in <code>XLogFlush</code>, but then I asked Copilot and it explained it pretty well so I don't have that question anymore, yeah...&quot;</p>
 
         <p>This led me to add discussion questions to the meeting invites. And yes, I got these discussion questions by asking AI, &quot;Give me some good discussion questions that will help us more deeply learn chapter X of PostgreSQL Internals.&quot;</p>
 
-        <p>We ended up spending most of our meetings going through these discussion questions. For example, on the chapter for Index Access Methods, we talked about the role of opclasses, support functions, and strategy numbers in <a href="https://dev.to/franckpachot/extended-rum-in-documentdb-b-tree-like-ordered-scans-for-flexible-bson-in-postgresql-4nje">DocumentDB's extended RUM index access method</a>, and I explained some examples in the code I had written.</p>
+        <p>Here's what the invite looked like for chapter 9 (buffer cache):</p>
 
-        <p>It was pretty interesting to me how closely aligned the reading was to my work. For example, as we were learning about locking and <code>VACUUM</code> in Postgres, I was working on speeding up <code>VACUUM</code> in DocumentDB by reducing posting-tree root lock contention in our version of the RUM index.</p>
+        <p><a href="buffer-cache-invite.png"><img src="buffer-cache-invite.png" alt="Teams invite for week 6 (chapter 9, Buffer Cache) with the required reading, supplemental links, and three discussion questions" width="975" height="528"></a></p>
 
-        <p>Similarly, one time while debugging an incident in DocumentDB, we were trying to figure out why a sequential scan wasn't parallel. I remembered reading a page in our book that referenced the <a href="https://www.postgresql.org/docs/current/runtime-config-query.html#GUC-MIN-PARALLEL-TABLE-SCAN-SIZE"><code>min_parallel_table_scan_size</code></a> GUC and experimented by setting it to a very small number. The scan became parallel. But weirdly, the size of the table was significantly larger than the default <code>min_parallel_table_scan_size</code> (8MB).</p>
+        <p>The questions worked out well. We ended up spending most of our meetings going through them. For example, when we got to the chapter on Index Access Methods, we talked about the role of opclasses, support functions, and strategy numbers in <a href="https://dev.to/franckpachot/extended-rum-in-documentdb-b-tree-like-ordered-scans-for-flexible-bson-in-postgresql-4nje">DocumentDB's extended RUM index access method</a>, and I explained some examples in the code I had written.</p>
 
-        <p>We then realized that this GUC doesn't take into account the size of the <a href="https://www.postgresql.org/docs/current/storage-toast.html">TOASTed data</a> (values that are too large and are split up and stored in a separate table), and the majority of the data in this table was TOASTed.</p>
+        <h3 id="overlap-with-my-day-job">Overlap with my day job</h3>
+
+        <p>It was pretty interesting to me how closely aligned the reading was to my work. For example, as we were learning about locking and <code>VACUUM</code> in Postgres, I was working on <a href="https://github.com/documentdb/documentdb/commit/46912545a5fa16ef0e7b69165bbaec4312ec74a6">speeding up <code>VACUUM</code></a> for DocumentDB's version of the RUM index.</p>
+
+        <p>We used to go over each posting tree twice (in GIN and RUM, a posting tree is a separate B-tree holding the row pointers for a key with lots of matches). On the second pass, we held a cleanup lock on the root the whole time, which blocked concurrent inserts. In a test with 16 concurrent writers, doing it in a single pass brought the worst-case insert latency during <code>VACUUM</code> down from 2,576 ms to 39 ms. In a separate test on a cold, fragmented 30,000-page posting tree, vacuuming the tree was 2.2x faster.</p>
+
+        <p>Similarly, one time while debugging an incident in DocumentDB, we were trying to figure out why a sequential scan wasn't parallel. I remembered reading a page in our book that mentioned <a href="https://www.postgresql.org/docs/current/runtime-config-query.html#GUC-MIN-PARALLEL-TABLE-SCAN-SIZE"><code>min_parallel_table_scan_size</code></a>, so I tried setting it to a very small number. The scan became parallel. But weirdly, the table was already much larger than the default of 8 MB.</p>
+
+        <p>It turned out that most of our data was in a separate <a href="https://www.postgresql.org/docs/current/storage-toast.html">TOAST table</a>, where Postgres stores large values in chunks. For a sequential scan, the planner checks the size of the main heap against that 8 MB threshold. The pages in the TOAST table don't count.</p>
+
+        <p>For reference, <code>pg_relation_size</code> gives you the size of the main heap, while <a href="https://www.postgresql.org/docs/current/functions-admin.html#FUNCTIONS-ADMIN-DBSIZE"><code>pg_table_size</code></a> also includes the TOAST table and the free space and visibility maps:</p>
+
+        <pre><code class="language-sql">SELECT pg_size_pretty(pg_relation_size('my_table')) AS main_table,
+       pg_size_pretty(pg_table_size('my_table'))    AS with_toast;
+</code></pre>
 
         <p>Moments like that made me feel lucky to be working on things I'd want to read about anyway.</p>
 
         <h2 id="a-brief-detour-into-amazon-aurora">A brief detour into Amazon Aurora</h2>
 
-        <p>In July, <a href="https://arxiv.org/abs/2607.13276">Aurora DSQL: Scalable, Multi-Region OLTP</a> was published and I became interested given the previous work I've done on disaggregated storage for Azure Cosmos DB. It also so happened that <a href="https://www.microsoft.com/en-us/research/people/philbe/">Phil Bernstein</a> presented the <a href="https://www.amazon.science/publications/aurora-postgresql-limitless-database-building-a-highly-scalable-oltp-database">Aurora Limitless paper</a> (not totally related to DSQL, but it has the Aurora name) in the Microsoft Research Data Systems group lunch series. We decided to pause the PostgreSQL Internals series for a couple of weeks and read through Aurora DSQL and Aurora Limitless.</p>
+        <p>In July, <a href="https://arxiv.org/abs/2607.13276">Aurora DSQL: Scalable, Multi-Region OLTP</a> was published and I became interested given the previous work I've done on disaggregated storage for Azure Cosmos DB. It also so happened that <a href="https://www.microsoft.com/en-us/research/people/philbe/">Phil Bernstein</a> presented the <a href="https://www.amazon.science/publications/aurora-postgresql-limitless-database-building-a-highly-scalable-oltp-database">Aurora Limitless paper</a> in the Microsoft Research Data Systems group lunch series. We decided to pause the PostgreSQL Internals series for a couple of weeks and read through Aurora DSQL and Aurora Limitless.</p>
 
         <p>Around 20 people showed up for the Aurora sessions (compared to 7–10 for the book), and they ended up being some of our best discussions. Everyone read the papers beforehand and had a lot to say.</p>
 
-        <p>I don't think I would've gotten nearly as much out of the Limitless paper if we hadn't spent the previous few months reading about Postgres.</p>
+        <p>In March, I wrote that guided series beat one-off papers because you can build on earlier discussions. The Limitless paper was a pretty good example of that. I don't think I would've gotten nearly as much out of it if we hadn't spent the previous few months reading about Postgres.</p>
 
         <p>After the detour, we went back to the book, and in mid-November, we finished the final chapter (BRIN indexes). Looking back, I was a little surprised that, as a group, we made it through 500+ pages, from MVCC, <code>VACUUM</code>, the buffer cache, and WAL through locks, query execution, and index internals. We closed out the year with Joseph Hellerstein's <a href="https://arxiv.org/abs/1901.01973">Looking Back at Postgres</a>.</p>
 
