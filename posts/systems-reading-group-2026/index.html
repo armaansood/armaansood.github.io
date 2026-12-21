@@ -57,7 +57,7 @@
 
         <p>The meeting invites started out pretty barebones, but with quite a few &quot;optional&quot; readings.</p>
 
-        <p>Our discussions usually started with people sharing something they found interesting. I remember there was one chapter where almost everyone found it interesting that, in PG 10, <a href="https://www.postgresql.org/message-id/CAB7nPqTeC-8+zux8_-4ZD46V7YPwooeFxgndfsq5Rg8ibLVm1A@mail.gmail.com">the <code>pg_clog</code> directory got renamed to <code>pg_xact</code></a> to prevent administrators from seeing the word &quot;log&quot;, thinking the directory is useless, and deleting it (and corrupting their database). Goes to show good UX matters even in database internals...</p>
+        <p>Our discussions usually started with people sharing something they found interesting. I remember there was one chapter where almost everyone found it interesting that, in PG 10, <a href="https://www.postgresql.org/docs/release/10/">the <code>pg_clog</code> directory got renamed to <code>pg_xact</code></a> to prevent administrators from seeing the word &quot;log&quot;, thinking the directory is useless, and deleting it (and corrupting their database). Goes to show good UX matters even in database internals...</p>
 
         <h3 id="when-ai-got-good">When AI got good</h3>
 
@@ -77,7 +77,7 @@
 
         <p>It was pretty interesting to me how closely aligned the reading was to my work. For example, as we were learning about locking and <code>VACUUM</code> in Postgres, I was working on <a href="https://github.com/documentdb/documentdb/commit/46912545a5fa16ef0e7b69165bbaec4312ec74a6">speeding up <code>VACUUM</code></a> for DocumentDB's version of the RUM index.</p>
 
-        <p>We used to go over each posting tree twice (in GIN and RUM, a posting tree is a separate B-tree holding the row pointers for a key with lots of matches). On the second pass, we held a cleanup lock on the root the whole time, which blocked concurrent inserts. In a test with 16 concurrent writers, doing it in a single pass brought the worst-case insert latency during <code>VACUUM</code> down from 2,576 ms to 39 ms. In a separate test on a cold, fragmented 30,000-page posting tree, vacuuming the tree was 2.2x faster.</p>
+        <p>When a key matches a lot of rows, RUM stores the row pointers in a separate B-tree called a posting tree. We used to go over each posting tree twice. On the second pass, we held a cleanup lock on the root the whole time, which blocked concurrent inserts. In a test with 16 concurrent writers, doing it in a single pass brought the worst-case insert latency during <code>VACUUM</code> down from 2,576 ms to 39 ms. In a separate test on a cold, fragmented 30,000-page posting tree, vacuuming the tree was 2.2x faster.</p>
 
         <p>Similarly, one time while debugging an incident in DocumentDB, we were trying to figure out why a sequential scan wasn't parallel. I remembered reading a page in our book that mentioned <a href="https://www.postgresql.org/docs/current/runtime-config-query.html#GUC-MIN-PARALLEL-TABLE-SCAN-SIZE"><code>min_parallel_table_scan_size</code></a>, so I tried setting it to a very small number. The scan became parallel. But weirdly, the table was already much larger than the default of 8 MB.</p>
 
